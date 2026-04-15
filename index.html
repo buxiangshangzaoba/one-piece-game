@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Word Game</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #1e3c72;
+            margin: 0;
+            padding: 20px;
+        }
+        .box {
+            background-color: white;
+            max-width: 550px;
+            margin: 0 auto;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: #1e3c72;
+        }
+        .scrambled {
+            font-size: 45px;
+            font-weight: bold;
+            background-color: #f0f0f0;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .hint {
+            color: gray;
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 10px;
+            font-size: 18px;
+            width: 180px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #2a5298;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .skipbtn {
+            background-color: gray;
+        }
+        .result {
+            margin: 20px;
+            font-size: 18px;
+        }
+        .imgbox {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .imgbox img {
+            max-width: 90%;
+            max-height: 220px;
+            border-radius: 15px;
+        }
+        .score {
+            margin-top: 15px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1>Word Game</h1>
+    <p>Unscramble the letters</p>
+
+    <div class="scrambled" id="wordshow">---</div>
+    <div class="hint" id="hintshow">Hint: ---</div>
+
+    <input type="text" id="myinput" placeholder="Your answer">
+    <br><br>
+    <button id="btn1">Check</button>
+    <button id="btn2" class="skipbtn">Skip</button>
+
+    <div class="result" id="resultshow"></div>
+    
+    <div class="imgbox">
+        <img id="myimg" style="display: none;">
+    </div>
+
+    <div class="score" id="scoreshow">Score: 0</div>
+</div>
+
+<script>
+    var wordslist = [
+        { w: "ACE", h: "Fire Fist, Whitebeard 2nd commander", pic: "ACE.jpg.jpg" },
+        { w: "CHOPPER", h: "Reindeer doctor", pic: "CHOPPER.jpg.jpeg" },
+        { w: "ROBIN", h: "Archaeologist", pic: "ROBIN.jpg.jpg" },
+        { w: "SANJI", h: "Black Leg, chef", pic: "SANJI.jpg.jpeg" },
+        { w: "USOPP", h: "Sniper", pic: "USOPP.jpg.jpeg" },
+        { w: "ZORO", h: "Three-sword style", pic: "ZORO.jpg.jpeg" },
+        { w: "NAMI", h: "Navigator", pic: "NAMI.jpg.jpeg" },
+        { w: "FRANKY", h: "Cyborg shipwright", pic: "FRANKY.jpg.jpeg" }
+    ];
+
+    var index = 0;
+    var nowword = "";
+    var nowscram = "";
+    var myscore = 0;
+    var canplay = true;
+
+    var showword = document.getElementById("wordshow");
+    var showhint = document.getElementById("hintshow");
+    var myinput = document.getElementById("myinput");
+    var btn1 = document.getElementById("btn1");
+    var btn2 = document.getElementById("btn2");
+    var resultdiv = document.getElementById("resultshow");
+    var myimg = document.getElementById("myimg");
+    var showscore = document.getElementById("scoreshow");
+
+    function daluan(str) {
+        var arr = str.split("");
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+        }
+        return arr.join("");
+    }
+
+    function loadword() {
+        nowword = wordslist[index].w;
+        nowscram = daluan(nowword);
+        showword.innerHTML = nowscram;
+        showhint.innerHTML = "Hint: " + wordslist[index].h;
+        myinput.value = "";
+        resultdiv.innerHTML = "";
+        myimg.style.display = "none";
+        myimg.src = "";
+        canplay = true;
+        myinput.disabled = false;
+        btn1.disabled = false;
+        btn2.disabled = false;
+    }
+
+    function showpic() {
+        var picname = wordslist[index].pic;
+        myimg.src = picname;
+        myimg.style.display = "block";
+    }
+
+    function check() {
+        if (!canplay) {
+            resultdiv.innerHTML = "Click Skip to continue";
+            return;
+        }
+        var guess = myinput.value.trim().toUpperCase();
+        if (guess == "") {
+            resultdiv.innerHTML = "Enter a guess";
+            return;
+        }
+        if (guess == nowword) {
+            resultdiv.innerHTML = "Correct! Well Done!";
+            resultdiv.style.color = "green";
+            showpic();
+            myscore = myscore + 1;
+            showscore.innerHTML = "Score: " + myscore;
+            canplay = false;
+            myinput.disabled = true;
+            btn1.disabled = true;
+            btn2.disabled = true;
+        } else {
+            resultdiv.innerHTML = "Wrong! Try again";
+            resultdiv.style.color = "red";
+            myinput.value = "";
+            myinput.focus();
+        }
+    }
+
+    function skip() {
+        index = index + 1;
+        if (index >= wordslist.length) {
+            index = 0;
+        }
+        loadword();
+    }
+
+    btn1.onclick = check;
+    btn2.onclick = skip;
+    
+    myinput.onkeypress = function(e) {
+        if (e.keyCode == 13) {
+            check();
+        }
+    }
+
+    loadword();
+</script>
+
+</body>
+</html>
